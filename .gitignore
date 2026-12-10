@@ -1,0 +1,14 @@
+# Arquivos compilados do Java
+bin/
+*.class
+
+# Configurações locais
+.vscode/
+.idea/
+
+# Arquivos do sistema
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
