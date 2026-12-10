@@ -5,29 +5,55 @@ import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
 
+import br.com.banksystem.exception.ValidacaoException;
 import br.com.banksystem.model.Cliente;
 import br.com.banksystem.model.Conta;
 import br.com.banksystem.model.Transacao;
+import br.com.banksystem.model.ContaCorrente;
+import br.com.banksystem.model.ContaPoupanca;
+import br.com.banksystem.validation.CpfValidator;
 
 public class BancoService {
 
     private Map<Integer, Conta> contas = new HashMap<>();
 
-    public void criarConta(int numero, String nome, String cpf, String email) {
+    
+public void criarConta(int numero, String nome, String cpf, String email, int tipo) {
+
+    try {
+
+        if (numero <= 0) {
+            throw new ValidacaoException("O número da conta deve ser maior que zero!");
+        }
 
         if (contas.containsKey(numero)) {
-            System.out.println("Essa conta já existe!");
-            return;
+            throw new ValidacaoException("Essa conta já existe!");
+        }
+
+        if (!CpfValidator.validar(cpf)) {
+            throw new ValidacaoException("CPF inválido!");
         }
 
         Cliente cliente = new Cliente(nome, cpf, email);
-        Conta conta = new Conta(numero, cliente);
+
+        Conta conta;
+
+        if (tipo == 1) {
+            conta = new ContaCorrente(numero, cliente);
+        } else if (tipo == 2) {
+            conta = new ContaPoupanca(numero, cliente);
+        } else {
+            throw new ValidacaoException("Tipo de conta inválido!");
+        }
 
         contas.put(numero, conta);
 
         System.out.println("Conta criada com sucesso!");
-    }
 
+    } catch (ValidacaoException e) {
+        System.out.println("Erro: " + e.getMessage());
+    }
+}
     public Conta buscarConta(int numero) {
         return contas.get(numero);
     }
@@ -44,29 +70,37 @@ public class BancoService {
         System.out.printf("Saldo: R$ %.2f%n", conta.getSaldo());
     }
 
-    public void depositar(int numero, double valor) {
+public void depositar(int numero, double valor) {
 
-        Conta conta = buscarConta(numero);
+    Conta conta = buscarConta(numero);
 
-        if (conta == null) {
-            System.out.println("Conta não encontrada!");
-            return;
-        }
+    if (conta == null) {
+        System.out.println("Conta não encontrada!");
+        return;
+    }
 
+    try {
         conta.depositar(valor);
+    } catch (ValidacaoException e) {
+        System.out.println("Erro: " + e.getMessage());
+    }
+}
+
+public void sacar(int numero, double valor) {
+
+    Conta conta = buscarConta(numero);
+
+    if (conta == null) {
+        System.out.println("Conta não encontrada!");
+        return;
     }
 
-    public void sacar(int numero, double valor) {
-
-        Conta conta = buscarConta(numero);
-
-        if (conta == null) {
-            System.out.println("Conta não encontrada!");
-            return;
-        }
-
+    try {
         conta.sacar(valor);
+    } catch (ValidacaoException e) {
+        System.out.println("Erro: " + e.getMessage());
     }
+}
 
     public void transferir(int origem, int destino, double valor) {
 

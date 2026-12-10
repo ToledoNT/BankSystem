@@ -1,27 +1,50 @@
-BankSystem
+# BankSystem
 
-Sistema bancário desenvolvido em Java, com o objetivo de praticar conceitos de Programação Orientada a Objetos (POO).
-Sobre o projeto
+Sistema bancário desenvolvido em Java para praticar Programação Orientada a Objetos (POO), organização de código e desenvolvimento de aplicações utilizando boas práticas.
 
-O BankSystem é uma aplicação de terminal que permite realizar operações bancárias básicas, como criação de contas, depósitos, saques, transferências e consulta de extrato.
-Funcionalidades
+## Sobre o projeto
 
-    Criar contas bancárias.
-    Consultar saldo.
-    Realizar depósitos.
-    Realizar saques.
-    Transferir valores entre contas.
-    Consultar extrato bancário.
-    Registrar data, horário, tipo e valor das transações.
+O **BankSystem** é uma aplicação bancária executada pelo terminal, que permite cadastrar clientes, criar contas bancárias e realizar operações financeiras básicas.
 
-Tecnologias utilizadas
+O projeto foi desenvolvido como parte dos meus estudos de Java, evoluindo gradualmente com conceitos de orientação a objetos, validações, tratamento de exceções e separação de responsabilidades.
 
-    Java
-    Git
-    GitHub
+## Funcionalidades
 
-Estrutura do projeto
+- Cadastro de clientes e contas bancárias.
+- Criação de Conta Corrente e Conta Poupança.
+- Consulta de saldo.
+- Realização de depósitos.
+- Realização de saques.
+- Transferências entre contas.
+- Consulta de extrato bancário.
+- Registro de data, horário, tipo e valor das transações.
+- Validação de CPF.
+- Validação de números de conta.
+- Tratamento de exceções para operações inválidas.
 
+## Tecnologias utilizadas
+
+- Java
+- Git
+- GitHub
+
+## Conceitos aplicados
+
+- Programação Orientada a Objetos (POO).
+- Classes e objetos.
+- Encapsulamento.
+- Herança.
+- Polimorfismo.
+- Interfaces.
+- Construtores.
+- Listas e coleções.
+- Tratamento de exceções.
+- Validação de dados.
+- Separação de responsabilidades.
+
+## Estrutura do projeto
+
+```text
 BankSystem/
 ├── src/
 │   └── main/
@@ -30,38 +53,65 @@ BankSystem/
 │               └── com/
 │                   └── banksystem/
 │                       ├── Main.java
+│                       ├── exception/
+│                       │   └── ValidacaoException.java
+│                       ├── interfaces/
+│                       │   └── OperacaoBancaria.java
 │                       ├── model/
 │                       │   ├── Cliente.java
 │                       │   ├── Conta.java
+│                       │   ├── ContaCorrente.java
+│                       │   ├── ContaPoupanca.java
 │                       │   └── Transacao.java
 │                       ├── service/
 │                       │   └── BancoService.java
-│                       └── util/
-│                           └── Menu.java
+│                       ├── util/
+│                       │   └── Menu.java
+│                       └── validation/
+│                           └── CpfValidator.java
 ├── .gitignore
 └── README.md
+```
 
-Como executar
+## Como executar
 
 É necessário ter o Java JDK instalado.
 
-    Clone o repositório:
+**1. Clone o repositório:**
 
+```bash
 git clone URL_DO_REPOSITORIO
+```
 
-    Entre na pasta do projeto:
+**2. Entre na pasta do projeto:**
 
+```bash
 cd BankSystem
+```
 
-    Compile os arquivos:
+**3. Compile os arquivos:**
 
+```bash
 mkdir -p bin
 javac -d bin $(find src/main/java -name "*.java")
+```
 
-    Execute o sistema:
+**4. Execute o sistema:**
 
+```bash
 java -cp bin br.com.banksystem.Main
+```
 
-Objetivo
+## Próximas melhorias
 
-Este projeto faz parte dos meus estudos de Java e tem como objetivo desenvolver conhecimentos em classes, objetos, encapsulamento, construtores, listas, organização de pacotes e separação de responsabilidades.
+- Integração com banco de dados PostgreSQL.
+- Desenvolvimento de uma API REST utilizando Spring Boot.
+- Implementação de testes automatizados.
+- Melhorias na segurança e autenticação.
+- Desenvolvimento de uma interface web.
+
+## Objetivo
+
+Este projeto tem como objetivo consolidar meus conhecimentos em Java e desenvolver habilidades na construção de sistemas, aplicando conceitos de programação orientada a objetos, organização de código e boas práticas de desenvolvimento.
+
+Projeto desenvolvido para fins de estudo e evolução profissional.

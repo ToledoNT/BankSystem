@@ -8,11 +8,12 @@ import br.com.banksystem.service.BancoService;
 public class Menu {
 
     private Scanner scanner = new Scanner(System.in);
-private final BancoService bancoService;
+    private final BancoService bancoService;
 
-public Menu(BancoService bancoService) {
-    this.bancoService = bancoService;
-}
+    public Menu(BancoService bancoService) {
+        this.bancoService = bancoService;
+    }
+
     public void exibir() {
 
         int opcao;
@@ -43,6 +44,7 @@ public Menu(BancoService bancoService) {
                 case 2:
                     System.out.print("Número da conta: ");
                     int numeroConsulta = scanner.nextInt();
+
                     bancoService.consultarSaldo(numeroConsulta);
                     break;
 
@@ -80,11 +82,11 @@ public Menu(BancoService bancoService) {
                     break;
 
                 case 6:
-    System.out.print("Número da conta: ");
-    int numeroExtrato = scanner.nextInt();
+                    System.out.print("Número da conta: ");
+                    int numeroExtrato = scanner.nextInt();
 
-    bancoService.exibirExtrato(numeroExtrato);
-    break;
+                    bancoService.exibirExtrato(numeroExtrato);
+                    break;
 
                 case 0:
                     System.out.println("Obrigado por utilizar o BankSystem!");
@@ -112,6 +114,14 @@ public Menu(BancoService bancoService) {
         System.out.print("E-mail: ");
         String email = scanner.nextLine();
 
-        bancoService.criarConta(numero, nome, cpf, email);
+        System.out.println("\nTipo de conta:");
+        System.out.println("1 - Conta Corrente");
+        System.out.println("2 - Conta Poupança");
+        System.out.print("Escolha: ");
+
+        int tipo = scanner.nextInt();
+        scanner.nextLine();
+
+        bancoService.criarConta(numero, nome, cpf, email, tipo);
     }
 }
