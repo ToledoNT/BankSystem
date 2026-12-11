@@ -1,4 +1,3 @@
-
 package br.com.banksystem.model;
 
 public class ContaCorrente extends Conta {
@@ -11,4 +10,8 @@ public class ContaCorrente extends Conta {
     public String getTipoConta() {
         return "Conta Corrente";
     }
+
+    public ContaCorrente(int numero, Cliente cliente, double saldo) {
+    super(numero, cliente, saldo);
+}
 }

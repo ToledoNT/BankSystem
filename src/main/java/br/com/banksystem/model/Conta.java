@@ -1,4 +1,3 @@
-
 package br.com.banksystem.model;
 
 import java.util.ArrayList;
@@ -81,5 +80,11 @@ public class Conta implements OperacaoBancaria {
 
     public String getTipoConta() {
         return "Conta";
+    }
+
+    public Conta(int numero, Cliente cliente, double saldo) {
+    this.numero = numero;
+    this.cliente = cliente;
+    this.saldo = saldo;
     }
 }
