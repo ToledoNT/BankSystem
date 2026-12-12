@@ -1,8 +1,10 @@
 package br.com.banksystem.interfaces;
 
+import java.math.BigDecimal;
+
 public interface OperacaoBancaria {
 
-    void depositar(double valor);
+    void depositar(BigDecimal valor);
 
-    void sacar(double valor);
+    void sacar(BigDecimal valor);
 }

@@ -1,20 +1,23 @@
 # BankSystem
 
-Sistema bancário desenvolvido em Java, com foco em Programação Orientada a Objetos (POO), organização de código, persistência de dados e boas práticas de desenvolvimento.
+Sistema bancário desenvolvido em Java e Spring Boot, com foco em Programação Orientada a Objetos (POO), desenvolvimento backend, API REST, persistência de dados e boas práticas de desenvolvimento.
 
 ## Sobre o projeto
 
-O **BankSystem** é uma aplicação bancária executada pelo terminal, desenvolvida para praticar Java na construção de um sistema com operações financeiras e integração com banco de dados.
+O **BankSystem** é uma aplicação bancária desenvolvida em Java, inicialmente executada pelo terminal e posteriormente evoluída para uma aplicação backend utilizando Spring Boot.
 
-A aplicação permite cadastrar clientes, criar contas bancárias e realizar operações como depósitos, saques e transferências. Os dados são armazenados em um banco PostgreSQL, permitindo manter os cadastros e saldos mesmo após o encerramento do programa.
+O projeto permite cadastrar clientes, criar contas bancárias e realizar operações financeiras, como depósitos, saques e transferências entre contas.
 
-O desenvolvimento acontece de forma incremental, aplicando conceitos de orientação a objetos, validações, tratamento de exceções e separação de responsabilidades.
+A aplicação possui uma API REST para disponibilizar essas operações por meio de requisições HTTP, além de persistir os dados em um banco PostgreSQL utilizando Spring Data JPA e Hibernate.
+
+Durante o desenvolvimento foram aplicados conceitos de orientação a objetos, arquitetura em camadas, validações, tratamento de exceções e integração com banco de dados.
 
 ## Funcionalidades
 
 - Cadastro de clientes.
 - Criação de contas bancárias.
 - Criação de Conta Corrente e Conta Poupança.
+- Consulta de dados da conta.
 - Consulta de saldo.
 - Realização de depósitos.
 - Realização de saques.
@@ -23,18 +26,24 @@ O desenvolvimento acontece de forma incremental, aplicando conceitos de orienta�
 - Registro de data, horário, tipo e valor das transações.
 - Validação de CPF.
 - Validação de números de conta.
+- Validação de valores das operações.
+- Verificação de saldo insuficiente.
 - Tratamento de exceções para operações inválidas.
-- Persistência de clientes e contas no PostgreSQL.
+- Persistência de clientes, contas e transações no PostgreSQL.
 - Atualização dos saldos no banco de dados.
-- Registro de transações no banco de dados.
-- Recuperação das contas cadastradas ao iniciar o sistema.
+- API REST para acesso às funcionalidades bancárias.
+- Autenticação HTTP Basic para proteger os endpoints.
 
 ## Tecnologias utilizadas
 
 - Java 21
-- Maven
+- Spring Boot
+- Spring Web
+- Spring Data JPA
+- Spring Security
+- Hibernate
 - PostgreSQL
-- JDBC
+- Maven
 - SQL
 - Git
 - GitHub
@@ -49,66 +58,58 @@ O desenvolvimento acontece de forma incremental, aplicando conceitos de orienta�
 - Interfaces.
 - Construtores.
 - Listas e coleções.
-- Tratamento de exceções.
+- Tratamento de exceções personalizadas.
 - Validação de dados.
 - Separação de responsabilidades.
-- Organização em camadas.
-- Conexão e manipulação de banco de dados.
-- Operações SQL com PreparedStatement.
-- Relacionamentos entre tabelas.
-- Transações no banco de dados.
+- Arquitetura em camadas.
+- Desenvolvimento de APIs REST.
+- Mapeamento objeto-relacional (ORM).
+- Persistência de dados com JPA.
+- Relacionamentos entre entidades.
+- Injeção de dependências.
+- Transações com `@Transactional`.
+- Autenticação e proteção de endpoints.
+
+## Arquitetura
+
+O projeto utiliza uma organização em camadas para separar as responsabilidades da aplicação:
+
+- **Model:** representa as entidades e os objetos principais do sistema.
+- **Repository:** responsável pelo acesso e pela persistência dos dados.
+- **Service:** concentra as regras de negócio e as operações bancárias.
+- **Controller:** recebe as requisições HTTP e disponibiliza os endpoints da API.
+- **Exception:** concentra as exceções personalizadas.
+- **Util:** contém funcionalidades auxiliares da aplicação.
+- **Validation:** concentra as validações utilizadas pelo sistema.
 
 ## Banco de dados
 
 O projeto utiliza PostgreSQL para armazenar os dados da aplicação.
 
-O banco possui três tabelas principais:
+As principais entidades são:
 
-- **clientes:** armazena nome, CPF e e-mail dos clientes.
-- **contas:** armazena número, saldo, tipo de conta e relacionamento com o cliente.
-- **transacoes:** armazena tipo, valor, data e horário, conta de origem e conta de destino.
+- **Clientes:** armazenam nome, CPF e e-mail.
+- **Contas:** armazenam número, saldo, tipo de conta e relacionamento com o cliente.
+- **Transações:** armazenam tipo, valor, data, horário e informações das contas envolvidas.
 
-Os relacionamentos são implementados por meio de chaves estrangeiras (Foreign Keys).
+A persistência é realizada utilizando Spring Data JPA e Hibernate, com mapeamento das entidades Java para as tabelas do banco de dados.
 
-A comunicação com o PostgreSQL é realizada utilizando JDBC, com consultas parametrizadas por PreparedStatement.
+## API REST
 
-## Estrutura do projeto
+A aplicação disponibiliza endpoints HTTP para realizar as operações bancárias.
 
-```text
-BankSystem/
-├── src/
-│   └── main/
-│       └── java/
-│           └── br/
-│               └── com/
-│                   └── banksystem/
-│                       ├── Main.java
-│                       ├── database/
-│                       │   └── DatabaseConnection.java
-│                       ├── exception/
-│                       │   └── ValidacaoException.java
-│                       ├── interfaces/
-│                       │   └── OperacaoBancaria.java
-│                       ├── model/
-│                       │   ├── Cliente.java
-│                       │   ├── Conta.java
-│                       │   ├── ContaCorrente.java
-│                       │   ├── ContaPoupanca.java
-│                       │   └── Transacao.java
-│                       ├── repository/
-│                       │   ├── ClienteRepository.java
-│                       │   ├── ContaRepository.java
-│                       │   └── TransacaoRepository.java
-│                       ├── service/
-│                       │   └── BancoService.java
-│                       ├── util/
-│                       │   └── Menu.java
-│                       └── validation/
-│                           └── CpfValidator.java
-├── pom.xml
-├── .gitignore
-└── README.md
-```
+Entre as operações disponíveis estão:
+
+| Método | Endpoint | Descrição |
+|---|---|---|
+| POST | `/api/contas` | Criar conta |
+| GET | `/api/contas/{numero}` | Consultar conta |
+| GET | `/api/contas/{numero}/extrato` | Consultar extrato |
+| POST | `/api/contas/{numero}/depositos` | Realizar depósito |
+| POST | `/api/contas/{numero}/saques` | Realizar saque |
+| POST | `/api/contas/transferencias` | Realizar transferência |
+
+Os endpoints são protegidos por autenticação HTTP Basic.
 
 ## Como executar
 
@@ -117,7 +118,6 @@ BankSystem/
 - Java JDK 21.
 - Maven.
 - PostgreSQL instalado e configurado.
-- Banco de dados `banksystem` criado com as tabelas necessárias.
 
 ### 1. Clone o repositório
 
@@ -131,9 +131,11 @@ git clone https://github.com/ToledoNT/BankSystem.git
 cd BankSystem
 ```
 
-### 3. Configure as variáveis de ambiente
+### 3. Configure o banco de dados
 
-No Linux, configure os dados de conexão com o PostgreSQL:
+Crie um banco de dados PostgreSQL chamado `banksystem`.
+
+Configure as variáveis de ambiente no Linux:
 
 ```bash
 export DB_URL="jdbc:postgresql://localhost:5432/banksystem"
@@ -144,11 +146,6 @@ Informe a senha do banco:
 
 ```bash
 read -s DB_PASSWORD
-```
-
-Depois pressione Enter e execute:
-
-```bash
 export DB_PASSWORD
 ```
 
@@ -158,24 +155,42 @@ export DB_PASSWORD
 mvn clean compile
 ```
 
-### 5. Execute o sistema
+### 5. Execute a API REST
 
 ```bash
-mvn exec:java -Dexec.mainClass="br.com.banksystem.Main"
+mvn spring-boot:run
 ```
 
-Após a inicialização, o menu bancário estará disponível no terminal.
+A API estará disponível em:
+
+```text
+http://localhost:8080
+```
+
+A autenticação deve ser configurada conforme as definições do Spring Security. Não utilize credenciais temporárias de desenvolvimento em ambientes de produção.
+
+### 6. Executar a aplicação pelo terminal
+
+O projeto também mantém a opção de execução pelo menu de terminal, utilizando o contexto do Spring:
+
+```bash
+mvn spring-boot:run -Dspring-boot.run.main-class=br.com.banksystem.Main
+```
 
 ## Próximas melhorias
 
-- Implementação de testes automatizados.
-- Melhorias na consulta e persistência do extrato bancário.
-- Desenvolvimento de uma API REST utilizando Spring Boot.
-- Implementação de autenticação e controle de acesso.
+- Implementação de testes automatizados com JUnit e Mockito.
+- Documentação da API com Swagger/OpenAPI.
+- Aprimoramento da autenticação e autorização.
+- Validações com Bean Validation.
+- Tratamento global de exceções.
+- Containerização com Docker e Docker Compose.
 - Desenvolvimento de uma interface web.
 
 ## Objetivo
 
-Este projeto tem como objetivo consolidar meus conhecimentos em Java e desenvolver habilidades na construção de aplicações backend, aplicando orientação a objetos, integração com banco de dados, organização de código e boas práticas de desenvolvimento.
+Este projeto tem como objetivo consolidar conhecimentos em Java e aprofundar o aprendizado no desenvolvimento backend com Spring Boot.
+
+Foi desenvolvido como projeto de estudo e portfólio, permitindo praticar desde os fundamentos de Java e Programação Orientada a Objetos até a construção de uma API REST integrada a um banco de dados relacional.
 
 Projeto desenvolvido para fins de estudo, prática e evolução profissional.

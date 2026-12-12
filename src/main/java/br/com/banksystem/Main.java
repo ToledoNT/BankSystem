@@ -1,26 +1,23 @@
 package br.com.banksystem;
 
+import org.springframework.boot.SpringApplication;
+import org.springframework.context.ConfigurableApplicationContext;
+
 import br.com.banksystem.service.BancoService;
 import br.com.banksystem.util.Menu;
-
-import java.sql.SQLException;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        try {
+        ConfigurableApplicationContext context =
+                SpringApplication.run(BankSystemApplication.class, args);
 
-            BancoService bancoService = new BancoService();
+        BancoService bancoService = context.getBean(BancoService.class);
 
-            bancoService.carregarContas();
+        Menu menu = new Menu(bancoService);
+        menu.exibir();
 
-            Menu menu = new Menu(bancoService);
-
-            menu.exibir();
-
-        } catch (SQLException e) {
-            System.out.println("Erro ao conectar com o banco: " + e.getMessage());
-        }
+        context.close();
     }
 }
