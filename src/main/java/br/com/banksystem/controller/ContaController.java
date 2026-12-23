@@ -21,6 +21,7 @@ import java.util.List;
 
 import br.com.banksystem.dto.TransacaoResponse;
 import br.com.banksystem.dto.TransferenciaRequest;
+import br.com.banksystem.dto.SaqueRequest;
 
 @RestController
 @RequestMapping("/api/contas")
@@ -73,14 +74,14 @@ public class ContaController {
     }
 
     @PostMapping("/{numero}/saques")
-    public ResponseEntity<String> sacar(
-            @PathVariable int numero,
-            @Valid @RequestBody DepositoRequest request) {
+public ResponseEntity<String> sacar(
+        @PathVariable int numero,
+        @Valid @RequestBody SaqueRequest request) {
 
-        bancoService.sacar(numero, request.valor());
+    bancoService.sacar(numero, request.valor());
 
-        return ResponseEntity.ok("Saque realizado com sucesso!");
-    }
+    return ResponseEntity.ok("Saque realizado com sucesso!");
+}
 
 @PostMapping("/transferencias")
 public ResponseEntity<String> transferir(

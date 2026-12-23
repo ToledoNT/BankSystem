@@ -35,36 +35,43 @@ public class BancoService {
         this.transacaoRepository = transacaoRepository;
     }
 
-    @Transactional
-    public void criarConta(int numero, String nome, String cpf, String email, int tipo) {
+   
+@Transactional
+public void criarConta(int numero, String nome, String cpf, String email, int tipo) {
 
-        if (numero <= 0) {
-            throw new ValidacaoException("O número da conta deve ser maior que zero!");
-        }
-
-        if (contaRepository.existsByNumero(numero)) {
-            throw new ValidacaoException("Essa conta já existe!");
-        }
-
-        if (!CpfValidator.validar(cpf)) {
-            throw new ValidacaoException("CPF inválido!");
-        }
-
-        Cliente cliente = new Cliente(nome, cpf, email);
-
-        Conta conta;
-
-        if (tipo == 1) {
-            conta = new ContaCorrente(numero, cliente);
-        } else if (tipo == 2) {
-            conta = new ContaPoupanca(numero, cliente);
-        } else {
-            throw new ValidacaoException("Tipo de conta inválido!");
-        }
-
-        clienteRepository.save(cliente);
-        contaRepository.save(conta);
+    if (numero <= 0) {
+        throw new ValidacaoException("O número da conta deve ser maior que zero!");
     }
+
+    if (contaRepository.existsByNumero(numero)) {
+        throw new ValidacaoException("Essa conta já existe!");
+    }
+
+    if (!CpfValidator.validar(cpf)) {
+        throw new ValidacaoException("CPF inválido!");
+    }
+
+    String cpfNormalizado = cpf.replaceAll("[^0-9]", "");
+
+    if (clienteRepository.existsByCpf(cpfNormalizado)) {
+        throw new ValidacaoException("Esse CPF já está cadastrado!");
+    }
+
+    Cliente cliente = new Cliente(nome, cpfNormalizado, email);
+
+    Conta conta;
+
+    if (tipo == 1) {
+        conta = new ContaCorrente(numero, cliente);
+    } else if (tipo == 2) {
+        conta = new ContaPoupanca(numero, cliente);
+    } else {
+        throw new ValidacaoException("Tipo de conta inválido!");
+    }
+
+    clienteRepository.save(cliente);
+    contaRepository.save(conta);
+}
 
     @Transactional(readOnly = true)
     public Conta buscarConta(int numero) {

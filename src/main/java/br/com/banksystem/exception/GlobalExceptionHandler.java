@@ -1,3 +1,4 @@
+
 package br.com.banksystem.exception;
 
 import java.util.Map;
@@ -31,8 +32,10 @@ public class GlobalExceptionHandler {
 
         String mensagem = exception.getBindingResult()
                 .getFieldErrors()
-                .get(0)
-                .getDefaultMessage();
+                .stream()
+                .findFirst()
+                .map(error -> error.getDefaultMessage())
+                .orElse("Dados informados inválidos!");
 
         Map<String, Object> resposta = Map.of(
                 "status", HttpStatus.BAD_REQUEST.value(),
