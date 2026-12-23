@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.com.banksystem.exception.ContaNaoEncontradaException;
 import br.com.banksystem.exception.ValidacaoException;
 import br.com.banksystem.model.Cliente;
 import br.com.banksystem.model.Conta;
@@ -35,73 +36,62 @@ public class BancoService {
         this.transacaoRepository = transacaoRepository;
     }
 
-   
-@Transactional
-public void criarConta(int numero, String nome, String cpf, String email, int tipo) {
+    @Transactional
+    public void criarConta(int numero, String nome, String cpf, String email, int tipo) {
 
-    if (numero <= 0) {
-        throw new ValidacaoException("O número da conta deve ser maior que zero!");
+        if (numero <= 0) {
+            throw new ValidacaoException("O número da conta deve ser maior que zero!");
+        }
+
+        if (contaRepository.existsByNumero(numero)) {
+            throw new ValidacaoException("Essa conta já existe!");
+        }
+
+        if (!CpfValidator.validar(cpf)) {
+            throw new ValidacaoException("CPF inválido!");
+        }
+
+        String cpfNormalizado = cpf.replaceAll("[^0-9]", "");
+
+        if (clienteRepository.existsByCpf(cpfNormalizado)) {
+            throw new ValidacaoException("Esse CPF já está cadastrado!");
+        }
+
+        Cliente cliente = new Cliente(nome, cpfNormalizado, email);
+
+        Conta conta;
+
+        if (tipo == 1) {
+            conta = new ContaCorrente(numero, cliente);
+        } else if (tipo == 2) {
+            conta = new ContaPoupanca(numero, cliente);
+        } else {
+            throw new ValidacaoException("Tipo de conta inválido!");
+        }
+
+        clienteRepository.save(cliente);
+        contaRepository.save(conta);
     }
-
-    if (contaRepository.existsByNumero(numero)) {
-        throw new ValidacaoException("Essa conta já existe!");
-    }
-
-    if (!CpfValidator.validar(cpf)) {
-        throw new ValidacaoException("CPF inválido!");
-    }
-
-    String cpfNormalizado = cpf.replaceAll("[^0-9]", "");
-
-    if (clienteRepository.existsByCpf(cpfNormalizado)) {
-        throw new ValidacaoException("Esse CPF já está cadastrado!");
-    }
-
-    Cliente cliente = new Cliente(nome, cpfNormalizado, email);
-
-    Conta conta;
-
-    if (tipo == 1) {
-        conta = new ContaCorrente(numero, cliente);
-    } else if (tipo == 2) {
-        conta = new ContaPoupanca(numero, cliente);
-    } else {
-        throw new ValidacaoException("Tipo de conta inválido!");
-    }
-
-    clienteRepository.save(cliente);
-    contaRepository.save(conta);
-}
 
     @Transactional(readOnly = true)
     public Conta buscarConta(int numero) {
-        return contaRepository.findByNumero(numero).orElse(null);
+
+        return contaRepository.findByNumero(numero)
+                .orElseThrow(() -> new ContaNaoEncontradaException("Conta não encontrada!"));
     }
 
     @Transactional(readOnly = true)
-    public void consultarSaldo(int numero) {
+    public BigDecimal consultarSaldo(int numero) {
 
         Conta conta = buscarConta(numero);
 
-        if (conta == null) {
-            throw new ValidacaoException("Conta não encontrada!");
-        }
-
-        System.out.println("Saldo: R$ " + conta.getSaldo().toPlainString());
+        return conta.getSaldo();
     }
 
     @Transactional
     public void depositar(int numero, BigDecimal valor) {
 
         Conta conta = buscarConta(numero);
-
-        if (conta == null) {
-            throw new ValidacaoException("Conta não encontrada!");
-        }
-
-        if (valor == null || valor.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new ValidacaoException("O valor do depósito deve ser maior que zero!");
-        }
 
         conta.depositar(valor);
         contaRepository.save(conta);
@@ -117,18 +107,6 @@ public void criarConta(int numero, String nome, String cpf, String email, int ti
 
         Conta conta = buscarConta(numero);
 
-        if (conta == null) {
-            throw new ValidacaoException("Conta não encontrada!");
-        }
-
-        if (valor == null || valor.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new ValidacaoException("O valor do saque deve ser maior que zero!");
-        }
-
-        if (valor.compareTo(conta.getSaldo()) > 0) {
-            throw new ValidacaoException("Saldo insuficiente!");
-        }
-
         conta.sacar(valor);
         contaRepository.save(conta);
 
@@ -141,21 +119,12 @@ public void criarConta(int numero, String nome, String cpf, String email, int ti
     @Transactional
     public void transferir(int origem, int destino, BigDecimal valor) {
 
-        Conta contaOrigem = buscarConta(origem);
-        Conta contaDestino = buscarConta(destino);
-
-        if (contaOrigem == null || contaDestino == null) {
-            throw new ValidacaoException("Uma das contas não foi encontrada!");
-        }
-
         if (origem == destino) {
             throw new ValidacaoException("Não é possível transferir para a mesma conta!");
         }
 
-        if (valor == null || valor.compareTo(BigDecimal.ZERO) <= 0
-                || valor.compareTo(contaOrigem.getSaldo()) > 0) {
-            throw new ValidacaoException("Valor inválido ou saldo insuficiente!");
-        }
+        Conta contaOrigem = buscarConta(origem);
+        Conta contaDestino = buscarConta(destino);
 
         contaOrigem.sacar(valor);
         contaDestino.depositar(valor);
@@ -174,10 +143,6 @@ public void criarConta(int numero, String nome, String cpf, String email, int ti
     public void exibirExtrato(int numero) {
 
         Conta conta = buscarConta(numero);
-
-        if (conta == null) {
-            throw new ValidacaoException("Conta não encontrada!");
-        }
 
         List<Transacao> transacoes =
                 transacaoRepository
@@ -221,19 +186,14 @@ public void criarConta(int numero, String nome, String cpf, String email, int ti
         System.out.println("================================");
     }
 
-@Transactional(readOnly = true)
-public List<Transacao> buscarExtrato(int numero) {
+    @Transactional(readOnly = true)
+    public List<Transacao> buscarExtrato(int numero) {
 
-    Conta conta = buscarConta(numero);
+        buscarConta(numero);
 
-    if (conta == null) {
-        throw new ValidacaoException("Conta não encontrada!");
+        return transacaoRepository
+                .findByContaOrigemNumeroOrContaDestinoNumeroOrderByDataDesc(
+                        numero, numero
+                );
     }
-
-    return transacaoRepository
-            .findByContaOrigemNumeroOrContaDestinoNumeroOrderByDataDesc(
-                    numero, numero
-            );
-}
-
 }

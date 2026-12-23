@@ -1,5 +1,8 @@
 package br.com.banksystem.controller;
 
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,14 +17,11 @@ import jakarta.validation.Valid;
 import br.com.banksystem.dto.ContaResponse;
 import br.com.banksystem.dto.CriarContaRequest;
 import br.com.banksystem.dto.DepositoRequest;
-import br.com.banksystem.exception.ValidacaoException;
-import br.com.banksystem.model.Conta;
-import br.com.banksystem.service.BancoService;
-import java.util.List;
-
+import br.com.banksystem.dto.SaqueRequest;
 import br.com.banksystem.dto.TransacaoResponse;
 import br.com.banksystem.dto.TransferenciaRequest;
-import br.com.banksystem.dto.SaqueRequest;
+import br.com.banksystem.model.Conta;
+import br.com.banksystem.service.BancoService;
 
 @RestController
 @RequestMapping("/api/contas")
@@ -34,7 +34,7 @@ public class ContaController {
     }
 
     @PostMapping
-    public ResponseEntity<String> criarConta(
+    public ResponseEntity<Map<String, Object>> criarConta(
             @Valid @RequestBody CriarContaRequest request) {
 
         bancoService.criarConta(
@@ -45,9 +45,13 @@ public class ContaController {
                 request.tipo()
         );
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body("Conta criada com sucesso!");
+        Map<String, Object> resposta = Map.of(
+                "status", HttpStatus.CREATED.value(),
+                "mensagem", "Conta criada com sucesso!",
+                "numero", request.numero()
+        );
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(resposta);
     }
 
     @GetMapping("/{numero}")
@@ -56,55 +60,57 @@ public class ContaController {
 
         Conta conta = bancoService.buscarConta(numero);
 
-        if (conta == null) {
-            throw new ValidacaoException("Conta não encontrada!");
-        }
-
         return ResponseEntity.ok(ContaResponse.fromEntity(conta));
     }
 
     @PostMapping("/{numero}/depositos")
-    public ResponseEntity<String> depositar(
+    public ResponseEntity<Map<String, String>> depositar(
             @PathVariable int numero,
             @Valid @RequestBody DepositoRequest request) {
 
         bancoService.depositar(numero, request.valor());
 
-        return ResponseEntity.ok("Depósito realizado com sucesso!");
+        return ResponseEntity.ok(
+                Map.of("mensagem", "Depósito realizado com sucesso!")
+        );
     }
 
     @PostMapping("/{numero}/saques")
-public ResponseEntity<String> sacar(
-        @PathVariable int numero,
-        @Valid @RequestBody SaqueRequest request) {
+    public ResponseEntity<Map<String, String>> sacar(
+            @PathVariable int numero,
+            @Valid @RequestBody SaqueRequest request) {
 
-    bancoService.sacar(numero, request.valor());
+        bancoService.sacar(numero, request.valor());
 
-    return ResponseEntity.ok("Saque realizado com sucesso!");
-}
+        return ResponseEntity.ok(
+                Map.of("mensagem", "Saque realizado com sucesso!")
+        );
+    }
 
-@PostMapping("/transferencias")
-public ResponseEntity<String> transferir(
-        @Valid @RequestBody TransferenciaRequest request) {
+    @PostMapping("/transferencias")
+    public ResponseEntity<Map<String, String>> transferir(
+            @Valid @RequestBody TransferenciaRequest request) {
 
-    bancoService.transferir(
-            request.numeroOrigem(),
-            request.numeroDestino(),
-            request.valor()
-    );
+        bancoService.transferir(
+                request.numeroOrigem(),
+                request.numeroDestino(),
+                request.valor()
+        );
 
-    return ResponseEntity.ok("Transferência realizada com sucesso!");
-}
+        return ResponseEntity.ok(
+                Map.of("mensagem", "Transferência realizada com sucesso!")
+        );
+    }
 
-@GetMapping("/{numero}/extrato")
-public ResponseEntity<List<TransacaoResponse>> buscarExtrato(
-        @PathVariable int numero) {
+    @GetMapping("/{numero}/extrato")
+    public ResponseEntity<List<TransacaoResponse>> buscarExtrato(
+            @PathVariable int numero) {
 
-    List<TransacaoResponse> extrato = bancoService.buscarExtrato(numero)
-            .stream()
-            .map(TransacaoResponse::fromEntity)
-            .toList();
+        List<TransacaoResponse> extrato = bancoService.buscarExtrato(numero)
+                .stream()
+                .map(TransacaoResponse::fromEntity)
+                .toList();
 
-    return ResponseEntity.ok(extrato);
+        return ResponseEntity.ok(extrato);
     }
 }

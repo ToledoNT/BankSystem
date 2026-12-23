@@ -1,10 +1,14 @@
 package br.com.banksystem.util;
 
 import java.math.BigDecimal;
+import java.time.format.DateTimeFormatter;
 import java.util.InputMismatchException;
+import java.util.List;
 import java.util.Scanner;
 
 import br.com.banksystem.exception.ValidacaoException;
+import br.com.banksystem.model.Conta;
+import br.com.banksystem.model.Transacao;
 import br.com.banksystem.service.BancoService;
 
 public class Menu {
@@ -48,7 +52,9 @@ public class Menu {
                         System.out.print("Número da conta: ");
                         int numeroConsulta = scanner.nextInt();
 
-                        bancoService.consultarSaldo(numeroConsulta);
+                        BigDecimal saldo = bancoService.consultarSaldo(numeroConsulta);
+
+                        System.out.println("Saldo: R$ " + saldo.toPlainString());
                         break;
 
                     case 3:
@@ -88,7 +94,7 @@ public class Menu {
                         System.out.print("Número da conta: ");
                         int numeroExtrato = scanner.nextInt();
 
-                        bancoService.exibirExtrato(numeroExtrato);
+                        exibirExtrato(numeroExtrato);
                         break;
 
                     case 0:
@@ -136,5 +142,47 @@ public class Menu {
         scanner.nextLine();
 
         bancoService.criarConta(numero, nome, cpf, email, tipo);
+    }
+
+    private void exibirExtrato(int numero) {
+
+        Conta conta = bancoService.buscarConta(numero);
+
+        List<Transacao> transacoes = bancoService.buscarExtrato(numero);
+
+        DateTimeFormatter formato =
+                DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+
+        System.out.println("\n================================");
+        System.out.println("         EXTRATO BANCARIO");
+        System.out.println("================================");
+        System.out.println("Cliente: " + conta.getCliente().getNome());
+        System.out.println("Conta: " + conta.getNumero());
+        System.out.println("--------------------------------");
+
+        if (transacoes.isEmpty()) {
+
+            System.out.println("Nenhuma movimentação encontrada.");
+
+        } else {
+
+            for (Transacao transacao : transacoes) {
+
+                System.out.println("Tipo: " + transacao.getTipo());
+
+                System.out.println(
+                        "Valor: R$ " + transacao.getValor().toPlainString()
+                );
+
+                System.out.println(
+                        "Data: " + transacao.getData().format(formato)
+                );
+
+                System.out.println("--------------------------------");
+            }
+        }
+
+        System.out.println("Saldo atual: R$ " + conta.getSaldo().toPlainString());
+        System.out.println("================================");
     }
 }

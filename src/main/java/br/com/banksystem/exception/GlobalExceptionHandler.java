@@ -1,4 +1,3 @@
-
 package br.com.banksystem.exception;
 
 import java.util.Map;
@@ -9,7 +8,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-@RestControllerAdvice
+@ RestControllerAdvice
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(ValidacaoException.class)
@@ -44,6 +43,20 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
+                .body(resposta);
+    }
+
+    @ExceptionHandler(ContaNaoEncontradaException.class)
+    public ResponseEntity<Map<String, Object>> tratarContaNaoEncontrada(
+            ContaNaoEncontradaException exception) {
+
+        Map<String, Object> resposta = Map.of(
+                "status", HttpStatus.NOT_FOUND.value(),
+                "mensagem", exception.getMessage()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
                 .body(resposta);
     }
 }

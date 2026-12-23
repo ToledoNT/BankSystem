@@ -1,9 +1,6 @@
 package br.com.banksystem.model;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 import br.com.banksystem.interfaces.OperacaoBancaria;
 import br.com.banksystem.exception.ValidacaoException;
@@ -19,7 +16,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 import jakarta.persistence.DiscriminatorColumn;
-import jakarta.persistence.OneToMany;
 
 @Entity
 @Table(name = "contas")
@@ -40,9 +36,6 @@ public abstract class Conta implements OperacaoBancaria {
 
     @Column(precision = 15, scale = 2, nullable = false)
     private BigDecimal saldo;
-
-    @OneToMany(mappedBy = "contaOrigem")
-    private List<Transacao> transacoes = new ArrayList<>();
 
     public Conta() {
     }
@@ -75,16 +68,8 @@ public abstract class Conta implements OperacaoBancaria {
         return saldo;
     }
 
-    public List<Transacao> getTransacoes() {
-        return Collections.unmodifiableList(transacoes);
-    }
-
     @Override
     public void depositar(BigDecimal valor) {
-        depositar(valor, "DEPOSITO");
-    }
-
-    public void depositar(BigDecimal valor, String tipo) {
         if (valor == null || valor.compareTo(BigDecimal.ZERO) <= 0) {
             throw new ValidacaoException(
                     "O valor do depósito deve ser maior que zero!"
@@ -92,17 +77,10 @@ public abstract class Conta implements OperacaoBancaria {
         }
 
         saldo = saldo.add(valor);
-        transacoes.add(new Transacao(tipo, valor));
-
-        System.out.println("Depósito realizado com sucesso!");
     }
 
     @Override
     public void sacar(BigDecimal valor) {
-        sacar(valor, "SAQUE");
-    }
-
-    public void sacar(BigDecimal valor, String tipo) {
         if (valor == null || valor.compareTo(BigDecimal.ZERO) <= 0) {
             throw new ValidacaoException(
                     "O valor do saque deve ser maior que zero!"
@@ -114,9 +92,6 @@ public abstract class Conta implements OperacaoBancaria {
         }
 
         saldo = saldo.subtract(valor);
-        transacoes.add(new Transacao(tipo, valor));
-
-        System.out.println("Saque realizado com sucesso!");
     }
 
     public String getTipoConta() {
